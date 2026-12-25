@@ -3,7 +3,10 @@ import './styles/main.css';
 
 import {
   createSurface,
-  type SurfaceType
+  getParameterDefinitions,
+  getDefaultParameters,
+  type SurfaceType,
+  type SurfaceParameters
 } from './geometry/SurfaceFactory';
 
 import { inspectGeometry } from './geometry/GeometryInspector';
@@ -97,14 +100,63 @@ const selector = document.querySelector<HTMLSelectElement>('#surface-selector');
 const equation = document.querySelector<HTMLDivElement>('#geometry-equation');
 const description = document.querySelector<HTMLParagraphElement>('#geometry-description');
 const stats = document.querySelector<HTMLParagraphElement>('#geometry-stats');
+const parameterPanel = document.querySelector<HTMLDivElement>('#geometry-parameters');
 
-function updateGeometry(type: SurfaceType) {
-  const result = createSurface(type);
+let currentType: SurfaceType = 'torus';
+let currentParameters: SurfaceParameters = getDefaultParameters(currentType);
+
+function renderParameterControls() {
+  if (!parameterPanel) return;
+
+  parameterPanel.replaceChildren();
+
+  for (const definition of getParameterDefinitions(currentType)) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'parameter-control';
+
+    const heading = document.createElement('div');
+    heading.className = 'parameter-heading';
+
+    const label = document.createElement('label');
+    label.textContent = definition.label;
+    label.htmlFor = `parameter-${definition.key}`;
+
+    const value = document.createElement('output');
+    value.className = 'parameter-value';
+    value.textContent = String(currentParameters[definition.key]);
+
+    heading.append(label, value);
+
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.id = `parameter-${definition.key}`;
+    input.min = String(definition.min);
+    input.max = String(definition.max);
+    input.step = String(definition.step);
+    input.value = String(currentParameters[definition.key]);
+    input.className = 'parameter-slider';
+
+    input.addEventListener('input', () => {
+      const nextValue = Number(input.value);
+      currentParameters[definition.key] = nextValue;
+      value.textContent = String(nextValue);
+      updateGeometry(currentType, false);
+    });
+
+    wrapper.append(heading, input);
+    parameterPanel.appendChild(wrapper);
+  }
+}
+
+function updateGeometry(type: SurfaceType, fitCamera = true) {
+  const result = createSurface(type, currentParameters);
 
   surface.geometry.dispose();
   surface.geometry = result.geometry;
 
-  fitCameraToGeometry(result.geometry);
+  if (fitCamera) {
+    fitCameraToGeometry(result.geometry);
+  }
 
   if (equation) equation.textContent = result.equation;
   if (description) description.textContent = result.description;
@@ -112,13 +164,20 @@ function updateGeometry(type: SurfaceType) {
   const data = inspectGeometry(result.geometry);
 
   if (stats) {
-    stats.textContent = `Vertices: ${data.vertices} | Triangles: ${data.triangles}`;
+    stats.textContent =
+      `Vertices: ${data.vertices} | Triangles: ${data.triangles}`;
   }
 }
 
 selector?.addEventListener('change', () => {
-  updateGeometry(selector.value as SurfaceType);
+  currentType = selector.value as SurfaceType;
+  currentParameters = getDefaultParameters(currentType);
+
+  renderParameterControls();
+  updateGeometry(currentType);
 });
+
+renderParameterControls();
 
 document.querySelector('#wireframe')?.addEventListener('click', () => {
   material.wireframe = !material.wireframe;
@@ -281,7 +340,7 @@ const observer = new ResizeObserver(() => {
 
 observer.observe(viewport);
 
-updateGeometry('torus');
+updateGeometry(currentType);
 
 if (status) status.textContent = 'GEOMETRY ENGINE READY';
 

@@ -1,10 +1,8 @@
 import * as THREE from 'three';
 
-export type SurfaceType =
-  | 'sphere'
-  | 'torus'
-  | 'mobius'
-  | 'klein';
+export type SurfaceType = 'sphere' | 'torus' | 'mobius' | 'klein';
+
+export type SurfaceParameters = Record<string, number>;
 
 export interface SurfaceResult {
   geometry: THREE.BufferGeometry;
@@ -12,26 +10,89 @@ export interface SurfaceResult {
   description: string;
 }
 
-/**
- * Creates a Möbius strip with a twisted periodic seam.
- * The two transverse edges remain open, forming one boundary.
- */
-function createMobiusGeometry(): THREE.BufferGeometry {
-  const segmentsU = 192;
-  const segmentsV = 40;
+export interface ParameterDefinition {
+  key: string;
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  default: number;
+}
+
+const parameterDefinitions: Record<SurfaceType, ParameterDefinition[]> = {
+  sphere: [
+    { key: 'radius', label: 'Radius', min: 0.5, max: 3, step: 0.1, default: 1.5 },
+    { key: 'widthSegments', label: 'Width Segments', min: 8, max: 160, step: 1, default: 96 },
+    { key: 'heightSegments', label: 'Height Segments', min: 8, max: 120, step: 1, default: 64 }
+  ],
+  torus: [
+    { key: 'majorRadius', label: 'Major Radius', min: 0.5, max: 2.5, step: 0.05, default: 1.1 },
+    { key: 'tubeRadius', label: 'Tube Radius', min: 0.1, max: 1, step: 0.05, default: 0.48 },
+    { key: 'radialSegments', label: 'Radial Segments', min: 6, max: 96, step: 1, default: 48 },
+    { key: 'tubularSegments', label: 'Tubular Segments', min: 12, max: 192, step: 1, default: 128 }
+  ],
+  mobius: [
+    { key: 'radius', label: 'Major Radius', min: 0.7, max: 2.5, step: 0.05, default: 1.45 },
+    { key: 'halfWidth', label: 'Half Width', min: 0.1, max: 0.8, step: 0.02, default: 0.38 },
+    { key: 'segmentsU', label: 'U Segments', min: 32, max: 256, step: 8, default: 192 },
+    { key: 'segmentsV', label: 'V Segments', min: 8, max: 64, step: 2, default: 40 }
+  ],
+  klein: [
+    { key: 'segmentsU', label: 'U Resolution', min: 32, max: 192, step: 8, default: 192 },
+    { key: 'segmentsV', label: 'V Resolution', min: 32, max: 160, step: 8, default: 128 },
+    { key: 'scale', label: 'Scale', min: 0.5, max: 1.8, step: 0.05, default: 1 }
+  ]
+};
+
+export function getParameterDefinitions(type: SurfaceType): ParameterDefinition[] {
+  return parameterDefinitions[type];
+}
+
+export function getDefaultParameters(type: SurfaceType): SurfaceParameters {
+  return Object.fromEntries(
+    parameterDefinitions[type].map(parameter => [
+      parameter.key,
+      parameter.default
+    ])
+  );
+}
+
+function getParameters(
+  type: SurfaceType,
+  supplied: SurfaceParameters
+): SurfaceParameters {
+  const defaults = getDefaultParameters(type);
+  const result = { ...defaults };
+
+  for (const definition of parameterDefinitions[type]) {
+    const value = supplied[definition.key];
+
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      result[definition.key] = THREE.MathUtils.clamp(
+        value,
+        definition.min,
+        definition.max
+      );
+    }
+  }
+
+  return result;
+}
+
+function createMobiusGeometry(p: SurfaceParameters): THREE.BufferGeometry {
+  const segmentsU = Math.round(p.segmentsU);
+  const segmentsV = Math.round(p.segmentsV);
+  const radius = p.radius;
+  const halfWidth = p.halfWidth;
 
   const positions: number[] = [];
   const indices: number[] = [];
-
-  const radius = 1.45;
-  const halfWidth = 0.38;
 
   for (let i = 0; i < segmentsU; i++) {
     const u = (i / segmentsU) * Math.PI * 2;
 
     for (let j = 0; j <= segmentsV; j++) {
       const v = ((j / segmentsV) * 2 - 1) * halfWidth;
-
       const r = radius + v * Math.cos(u / 2);
 
       positions.push(
@@ -59,18 +120,12 @@ function createMobiusGeometry(): THREE.BufferGeometry {
       const c = vertex(i + 1, j + 1);
       const d = vertex(i, j + 1);
 
-      indices.push(a, b, d);
-      indices.push(b, c, d);
+      indices.push(a, b, d, b, c, d);
     }
   }
 
   const geometry = new THREE.BufferGeometry();
-
-  geometry.setAttribute(
-    'position',
-    new THREE.Float32BufferAttribute(positions, 3)
-  );
-
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
@@ -78,23 +133,13 @@ function createMobiusGeometry(): THREE.BufferGeometry {
   return geometry;
 }
 
-/**
- * Creates a classical immersed Klein bottle.
- * The twisted U seam is explicitly connected.
- * The immersion necessarily self-intersects in 3D.
- */
-
-function createKleinGeometry(): THREE.BufferGeometry {
-  const segmentsU = 192;
-  const segmentsV = 128;
+function createKleinGeometry(p: SurfaceParameters): THREE.BufferGeometry {
+  const segmentsU = Math.round(p.segmentsU);
+  const segmentsV = Math.round(p.segmentsV);
+  const scale = p.scale;
 
   const positions: number[] = [];
   const indices: number[] = [];
-
-  const scale = 1.0;
-
-  // Traditional bottle-shaped Klein immersion.
-  // Domain: 0 <= u < PI, 0 <= v < 2PI.
 
   for (let i = 0; i < segmentsU; i++) {
     const u = (i / segmentsU) * Math.PI;
@@ -116,45 +161,29 @@ function createKleinGeometry(): THREE.BufferGeometry {
       const sv = Math.sin(v);
 
       const commonX =
-        3 * cv
-        - 30 * s
-        + 90 * c4 * s
-        - 60 * c6 * s
-        + 5 * c * cv * s;
+        3 * cv - 30 * s + 90 * c4 * s
+        - 60 * c6 * s + 5 * c * cv * s;
 
       const commonY =
-        3 * cv
-        - 3 * c2 * cv
-        - 48 * c4 * cv
-        + 48 * c6 * cv
-        - 60 * s
-        + 5 * c * cv * s
-        - 5 * c3 * cv * s
-        - 80 * c5 * cv * s
+        3 * cv - 3 * c2 * cv - 48 * c4 * cv
+        + 48 * c6 * cv - 60 * s + 5 * c * cv * s
+        - 5 * c3 * cv * s - 80 * c5 * cv * s
         + 80 * c7 * cv * s;
 
       const x = -(2 / 15) * c * commonX;
-
       const y = -(1 / 15) * s * commonY;
-
       const z = (2 / 15) * (3 + 5 * c * s) * sv;
 
-      positions.push(
-        x * scale,
-        z * scale,
-        y * scale
-      );
+      positions.push(x * scale, z * scale, y * scale);
     }
   }
 
-  // Identify the two U boundaries with a reversed V coordinate.
   const vertex = (i: number, j: number): number => {
     const wrappedJ = ((j % segmentsV) + segmentsV) % segmentsV;
 
     if (i >= segmentsU) {
       const reversedJ =
-        ((segmentsV / 2 - wrappedJ) % segmentsV + segmentsV)
-        % segmentsV;
+        ((segmentsV / 2 - wrappedJ) % segmentsV + segmentsV) % segmentsV;
 
       return reversedJ;
     }
@@ -169,18 +198,12 @@ function createKleinGeometry(): THREE.BufferGeometry {
       const c = vertex(i + 1, j + 1);
       const d = vertex(i, j + 1);
 
-      indices.push(a, b, d);
-      indices.push(b, c, d);
+      indices.push(a, b, d, b, c, d);
     }
   }
 
   const geometry = new THREE.BufferGeometry();
-
-  geometry.setAttribute(
-    'position',
-    new THREE.Float32BufferAttribute(positions, 3)
-  );
-
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
@@ -188,56 +211,48 @@ function createKleinGeometry(): THREE.BufferGeometry {
   return geometry;
 }
 
-function createSphere(): SurfaceResult {
-  return {
-    geometry: new THREE.SphereGeometry(1.5, 96, 64),
-    equation: 'x² + y² + z² = r²',
-    description:
-      'A compact, connected, orientable surface with genus zero.'
-  };
-}
+export function createSurface(
+  type: SurfaceType,
+  supplied: SurfaceParameters = {}
+): SurfaceResult {
+  const p = getParameters(type, supplied);
 
-function createTorus(): SurfaceResult {
-  return {
-    geometry: new THREE.TorusGeometry(1.1, 0.48, 48, 128),
-    equation: '((R - √(x²+y²))² + z²) = r²',
-    description:
-      'A connected orientable surface with genus one.'
-  };
-}
-
-function createMobius(): SurfaceResult {
-  return {
-    geometry: createMobiusGeometry(),
-    equation:
-      'M(u,v) = ((R + v cos(u/2))cos u, (R + v cos(u/2))sin u, v sin(u/2))',
-    description:
-      'A non-orientable surface with one continuous boundary component and one side.'
-  };
-}
-
-function createKlein(): SurfaceResult {
-  return {
-    geometry: createKleinGeometry(),
-    equation:
-      'K(u,v): (2 + cos(u/2)sin(v) - sin(u/2)sin(2v))',
-    description:
-      'A closed non-orientable surface without boundary. Its 3D immersion necessarily self-intersects.'
-  };
-}
-
-export function createSurface(type: SurfaceType): SurfaceResult {
   switch (type) {
     case 'sphere':
-      return createSphere();
+      return {
+        geometry: new THREE.SphereGeometry(
+          p.radius,
+          Math.round(p.widthSegments),
+          Math.round(p.heightSegments)
+        ),
+        equation: 'x² + y² + z² = r²',
+        description: 'A compact, connected, orientable surface with genus zero.'
+      };
 
     case 'torus':
-      return createTorus();
+      return {
+        geometry: new THREE.TorusGeometry(
+          p.majorRadius,
+          p.tubeRadius,
+          Math.round(p.radialSegments),
+          Math.round(p.tubularSegments)
+        ),
+        equation: '((R - √(x²+y²))² + z²) = r²',
+        description: 'A connected orientable surface with genus one.'
+      };
 
     case 'mobius':
-      return createMobius();
+      return {
+        geometry: createMobiusGeometry(p),
+        equation: 'M(u,v) = ((R + v cos(u/2))cos u, (R + v cos(u/2))sin u, v sin(u/2))',
+        description: 'A non-orientable surface with one continuous boundary component and one side.'
+      };
 
     case 'klein':
-      return createKlein();
+      return {
+        geometry: createKleinGeometry(p),
+        equation: 'K(u,v): (2 + cos(u/2)sin(v) - sin(u/2)sin(2v))',
+        description: 'A closed non-orientable surface without boundary. Its 3D immersion necessarily self-intersects.'
+      };
   }
 }
