@@ -60,7 +60,15 @@ const initial = createSurface('torus');
 const surface = new THREE.Mesh(initial.geometry, material);
 
 scene.add(surface);
-const cameraDirection = new THREE.Vector3(4, 3, 5).normalize();
+
+const cameraTarget = new THREE.Vector3(0, 0, 0);
+const spherical = new THREE.Spherical();
+spherical.setFromVector3(camera.position);
+
+function updateCamera() {
+  camera.position.setFromSpherical(spherical).add(cameraTarget);
+  camera.lookAt(cameraTarget);
+}
 
 function fitCameraToGeometry(geometry: THREE.BufferGeometry) {
   geometry.computeBoundingSphere();
@@ -68,42 +76,34 @@ function fitCameraToGeometry(geometry: THREE.BufferGeometry) {
   const sphere = geometry.boundingSphere;
   if (!sphere) return;
 
+  cameraTarget.copy(sphere.center);
+
   const distance =
     sphere.radius /
-    Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) *
-    1.35;
+    Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * 1.35;
 
-  camera.position
-    .copy(sphere.center)
-    .addScaledVector(cameraDirection, distance);
+  spherical.radius = THREE.MathUtils.clamp(distance, 2.5, 12);
+  spherical.phi = Math.PI / 2.8;
+  spherical.theta = Math.PI / 4;
 
-  camera.lookAt(sphere.center);
+  updateCamera();
 }
+
 const grid = new THREE.GridHelper(12, 24, '#5b5487', '#302d50');
 grid.position.y = -1.8;
 scene.add(grid);
 
-const selector = document.querySelector<HTMLSelectElement>(
-  '#surface-selector'
-);
-
-const equation = document.querySelector<HTMLDivElement>(
-  '#geometry-equation'
-);
-
-const description = document.querySelector<HTMLParagraphElement>(
-  '#geometry-description'
-);
-
-const stats = document.querySelector<HTMLParagraphElement>(
-  '#geometry-stats'
-);
+const selector = document.querySelector<HTMLSelectElement>('#surface-selector');
+const equation = document.querySelector<HTMLDivElement>('#geometry-equation');
+const description = document.querySelector<HTMLParagraphElement>('#geometry-description');
+const stats = document.querySelector<HTMLParagraphElement>('#geometry-stats');
 
 function updateGeometry(type: SurfaceType) {
   const result = createSurface(type);
 
   surface.geometry.dispose();
   surface.geometry = result.geometry;
+
   fitCameraToGeometry(result.geometry);
 
   if (equation) equation.textContent = result.equation;
@@ -112,8 +112,7 @@ function updateGeometry(type: SurfaceType) {
   const data = inspectGeometry(result.geometry);
 
   if (stats) {
-    stats.textContent =
-      `Vertices: ${data.vertices} | Triangles: ${data.triangles}`;
+    stats.textContent = `Vertices: ${data.vertices} | Triangles: ${data.triangles}`;
   }
 }
 
@@ -126,24 +125,18 @@ document.querySelector('#wireframe')?.addEventListener('click', () => {
 });
 
 document.querySelector('#reset')?.addEventListener('click', () => {
-  rotationX = 0;
-  rotationY = 0;
-  camera.position.set(4, 3, 5);
-  camera.lookAt(0, 0, 0);
+  cameraTarget.set(0, 0, 0);
+  spherical.set(6.5, Math.PI / 2.8, Math.PI / 4);
+  surface.rotation.set(0, 0, 0);
+  updateCamera();
 });
 
-document.querySelector('#reset')?.addEventListener('click', () => {
-  rotationX = 0;
-  rotationY = 0;
-  fitCameraToGeometry(surface.geometry);
-});
-
-let dragging = false
 let previousX = 0;
 let previousY = 0;
 let pinchDistance = 0;
-let rotationX = 0;
-let rotationY = 0;
+
+type DragMode = 'orbit' | 'pan' | null;
+let dragMode: DragMode = null;
 
 const activePointers = new Map<number, { x: number; y: number }>();
 
@@ -151,13 +144,24 @@ renderer.domElement.style.touchAction = 'none';
 
 function getPointerDistance(): number {
   const points = Array.from(activePointers.values());
-
   if (points.length < 2) return 0;
 
   return Math.hypot(
     points[1].x - points[0].x,
     points[1].y - points[0].y
   );
+}
+
+function panCamera(dx: number, dy: number) {
+  const scale = spherical.radius * 0.0015;
+
+  const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+  const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+
+  cameraTarget.addScaledVector(right, -dx * scale);
+  cameraTarget.addScaledVector(up, dy * scale);
+
+  updateCamera();
 }
 
 renderer.domElement.addEventListener('pointerdown', event => {
@@ -169,11 +173,15 @@ renderer.domElement.addEventListener('pointerdown', event => {
   renderer.domElement.setPointerCapture(event.pointerId);
 
   if (activePointers.size === 1) {
-    dragging = true;
     previousX = event.clientX;
     previousY = event.clientY;
-  } else if (activePointers.size === 2) {
-    dragging = false;
+
+    dragMode =
+      event.button === 2 || event.button === 1 || event.shiftKey
+        ? 'pan'
+        : 'orbit';
+  } else {
+    dragMode = null;
     pinchDistance = getPointerDistance();
   }
 });
@@ -190,20 +198,32 @@ renderer.domElement.addEventListener('pointermove', event => {
     const currentDistance = getPointerDistance();
 
     if (pinchDistance > 0 && currentDistance > 0) {
-      camera.position.multiplyScalar(
-        pinchDistance / currentDistance
+      spherical.radius = THREE.MathUtils.clamp(
+        spherical.radius * pinchDistance / currentDistance,
+        2.5,
+        12
       );
-      camera.position.clampLength(2.5, 12);
+      updateCamera();
     }
 
     pinchDistance = currentDistance;
     return;
   }
 
-  if (!dragging) return;
+  const dx = event.clientX - previousX;
+  const dy = event.clientY - previousY;
 
-  rotationY += (event.clientX - previousX) * 0.008;
-  rotationX += (event.clientY - previousY) * 0.008;
+  if (dragMode === 'orbit') {
+    spherical.theta -= dx * 0.005;
+    spherical.phi = THREE.MathUtils.clamp(
+      spherical.phi - dy * 0.005,
+      0.05,
+      Math.PI - 0.05
+    );
+    updateCamera();
+  } else if (dragMode === 'pan') {
+    panCamera(dx, dy);
+  }
 
   previousX = event.clientX;
   previousY = event.clientY;
@@ -216,9 +236,9 @@ function endPointer(event: PointerEvent) {
     const remaining = Array.from(activePointers.values())[0];
     previousX = remaining.x;
     previousY = remaining.y;
-    dragging = true;
+    dragMode = 'orbit';
   } else {
-    dragging = false;
+    dragMode = null;
     pinchDistance = 0;
   }
 }
@@ -226,28 +246,26 @@ function endPointer(event: PointerEvent) {
 renderer.domElement.addEventListener('pointerup', endPointer);
 renderer.domElement.addEventListener('pointercancel', endPointer);
 
+renderer.domElement.addEventListener('contextmenu', event => {
+  event.preventDefault();
+});
+
 renderer.domElement.addEventListener('wheel', event => {
   event.preventDefault();
 
-  camera.position.multiplyScalar(
-    event.deltaY > 0 ? 1.08 : 0.92
+  spherical.radius = THREE.MathUtils.clamp(
+    spherical.radius * (event.deltaY > 0 ? 1.08 : 0.92),
+    2.5,
+    12
   );
 
-  camera.position.clampLength(2.5, 12);
+  updateCamera();
 }, { passive: false });
 
 const clock = new THREE.Clock();
 
 function animate() {
   requestAnimationFrame(animate);
-
-  const elapsed = clock.getElapsedTime();
-
-  if (!dragging) rotationY += 0.0015;
-
-  surface.rotation.x = rotationX + Math.sin(elapsed * 0.3) * 0.04;
-  surface.rotation.y = rotationY;
-
   renderer.render(scene, camera);
 }
 
