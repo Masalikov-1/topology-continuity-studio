@@ -1,0 +1,62 @@
+================================================================================
+MASALIKOV-IRIDESCENT FONT OPEN FONT LICENSE (MIF-OFL v1.0)
+Copyright (c) 2026 Masalikov (MXM — Masalikov's Xustodia Machina)
+Website: https://masalikov-1.github.io/topolog
+================================================================================
+
+PREAMBLE
+The goals of the Masalikov-Iridescent Font Open Font License (MIF-OFL v1.0) are
+to enable the free, creative, and unrestricted use of "Masalikov-Iridescent Font"
+across digital websites, web applications, interactive laboratories, editorial
+publications, and print media, while preserving the integrity and attribution of
+the original typeface design created by Masalikov (MXM).
+
+DEFINITIONS
+"Font Software" refers to the set of digital font files accompanying this
+license, including Masalikov-Iridescent-Font.woff2, Masalikov-Iridescent-Font.otf,
+and Masalikov-Iridescent-Font.ttf, along with associated stylesheets and documentation.
+
+"Reserved Font Name" refers to the name "Masalikov-Iridescent Font" and any
+derivative using the "Masalikov" or "MXM" brand identifiers.
+
+"Modified Version" refers to any derivative work created by altering, adding to,
+or converting the Font Software into another format.
+
+PERMISSIONS & CONDITIONS
+Permission is hereby granted, free of charge, to any person or organization
+obtaining a copy of the Font Software, to use, study, copy, embed, and distribute
+unmodified copies of the Font Software for both personal and commercial projects,
+subject to the following conditions:
+
+1. Web & Application Embedding (Permitted):
+   You may host and serve Masalikov-Iridescent Font on unlimited websites,
+   domains, and applications via CSS @font-face (.woff2, .otf, .ttf) without
+   royalty or pageview limits.
+
+2. Print, Branding & Digital Media (Permitted):
+   You may use the Font Software to create logos, posters, books, videos,
+   user interfaces, and commercial graphic deliverables.
+
+3. No Standalone Resale (Restricted):
+   Neither the Font Software nor any individual component thereof may be sold,
+   rented, or sublicensed by itself as a standalone font product or asset pack.
+
+4. Modified Versions & Reserved Font Name:
+   If you create a Modified Version of the Font Software, you must rename the
+   resulting font so that it does not use the Reserved Font Name
+   ("Masalikov-Iridescent Font") unless explicit written permission is granted
+   by Masalikov (MXM).
+
+5. Inclusion of License & Attribution:
+   Any redistribution of the Font Software (in whole or in part) must retain the
+   above copyright notice, this license file (LICENSE.txt), and attribution to
+   Masalikov (MXM — Masalikov's Xustodia Machina).
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF COPYRIGHT, PATENT, TRADEMARK, OR
+OTHER RIGHT. IN NO EVENT SHALL THE COPYRIGHT HOLDER (MASALIKOV / MXM) BE LIABLE
+FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OF THE FONT
+SOFTWARE.
+================================================================================
