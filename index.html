@@ -78,6 +78,23 @@
           </div>
 
           <div class="inspector-section">
+<div class="inspector-section">
+  <span class="eyebrow">GEOMETRY SELECTOR</span>
+
+  <select id="surface-selector" class="control-button">
+    <option value="sphere">Sphere</option>
+    <option value="torus">Torus</option>
+    <option value="mobius">Möbius Strip</option>
+    <option value="klein">Klein Bottle</option>
+  </select>
+
+  <div id="geometry-equation" class="equation">
+    x² + y² + z² = r²
+  </div>
+
+  <p id="geometry-description"></p>
+  <p id="geometry-stats"></p>
+</div>
             <span class="eyebrow">RENDER STATUS</span>
             <div class="render-status" id="render-status">Initializing renderer...</div>
           </div>
