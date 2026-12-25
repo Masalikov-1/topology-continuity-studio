@@ -96,6 +96,10 @@ const grid = new THREE.GridHelper(12, 24, '#5b5487', '#302d50');
 grid.position.y = -1.8;
 scene.add(grid);
 
+const axes = new THREE.AxesHelper(2.5);
+axes.visible = false;
+scene.add(axes);
+
 const selector = document.querySelector<HTMLSelectElement>('#surface-selector');
 const equation = document.querySelector<HTMLDivElement>('#geometry-equation');
 const description = document.querySelector<HTMLParagraphElement>('#geometry-description');
@@ -179,8 +183,37 @@ selector?.addEventListener('change', () => {
 
 renderParameterControls();
 
-document.querySelector('#wireframe')?.addEventListener('click', () => {
-  material.wireframe = !material.wireframe;
+const solidButton = document.querySelector<HTMLButtonElement>('#display-solid');
+const wireframeButton = document.querySelector<HTMLButtonElement>('#display-wireframe');
+const gridButton = document.querySelector<HTMLButtonElement>('#toggle-grid');
+const axesButton = document.querySelector<HTMLButtonElement>('#toggle-axes');
+
+function setRenderMode(mode: 'solid' | 'wireframe') {
+  const wireframe = mode === 'wireframe';
+  material.wireframe = wireframe;
+
+  solidButton?.classList.toggle('active', !wireframe);
+  wireframeButton?.classList.toggle('active', wireframe);
+
+  solidButton?.setAttribute('aria-pressed', String(!wireframe));
+  wireframeButton?.setAttribute('aria-pressed', String(wireframe));
+}
+
+solidButton?.addEventListener('click', () => setRenderMode('solid'));
+wireframeButton?.addEventListener('click', () => setRenderMode('wireframe'));
+
+gridButton?.addEventListener('click', () => {
+  grid.visible = !grid.visible;
+  gridButton.classList.toggle('active', grid.visible);
+  gridButton.textContent = `Grid: ${grid.visible ? 'On' : 'Off'}`;
+  gridButton.setAttribute('aria-pressed', String(grid.visible));
+});
+
+axesButton?.addEventListener('click', () => {
+  axes.visible = !axes.visible;
+  axesButton.classList.toggle('active', axes.visible);
+  axesButton.textContent = `Axes: ${axes.visible ? 'On' : 'Off'}`;
+  axesButton.setAttribute('aria-pressed', String(axes.visible));
 });
 
 document.querySelector('#reset')?.addEventListener('click', () => {

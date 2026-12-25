@@ -129,13 +129,20 @@
           <div class="inspector-section">
             <span class="eyebrow">VIEW CONTROLS</span>
 
-            <button id="wireframe" class="control-button">
-              Toggle Wireframe
-            </button>
+            <div class="display-mode">
+              <button id="display-solid" class="control-button active"
+                aria-pressed="true">Solid</button>
+              <button id="display-wireframe" class="control-button"
+                aria-pressed="false">Wireframe</button>
+            </div>
 
-            <button id="reset" class="control-button">
-              Reset View
-            </button>
+            <button id="toggle-grid" class="control-button active"
+              aria-pressed="true">Grid: On</button>
+
+            <button id="toggle-axes" class="control-button"
+              aria-pressed="false">Axes: Off</button>
+
+            <button id="reset" class="control-button">Reset View</button>
           </div>
 
           <div class="inspector-section">
