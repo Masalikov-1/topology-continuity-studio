@@ -124,12 +124,47 @@ h1 { font-size: 25px; }
 }
 
 @media (max-width: 850px) {
-  #app { grid-template-columns: 1fr; }
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  #app {
+    grid-template-columns: 1fr;
+    min-height: 100vh;
+  }
+
   .sidebar { display: none; }
-  .workspace { padding: 14px; }
-  .laboratory { grid-template-columns: 1fr; height: auto; }
-  .viewport { height: 60vh; min-height: 350px; }
-  .inspector { border-left: 0; border-top: 1px solid #302c4c; }
+
+  .workspace {
+    min-height: 100vh;
+    height: auto;
+    overflow: visible;
+    padding: 14px;
+  }
+
+  .laboratory {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  .viewport {
+    height: 60vh;
+    min-height: 350px;
+  }
+
+  .inspector {
+    min-height: 0;
+    overflow: visible;
+    border-left: 0;
+    border-top: 1px solid #302c4c;
+  }
 }
 
 /* Desktop viewport sizing correction */
