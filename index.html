@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#080817" />
+  <meta name="description" content="An interactive mathematical topology laboratory." />
+  <title>Topology — Continuity Studio</title>
+</head>
+<body>
+  <div id="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">T</div>
+        <div>
+          <strong>TOPOLOGY</strong>
+          <span>CONTINUITY STUDIO</span>
+        </div>
+      </div>
+
+      <div class="nav-label">EXPLORATION INDEX</div>
+      <nav id="module-list">
+        <button class="nav-item active">01 — Topological Spaces</button>
+        <button class="nav-item">02 — Continuity & Homeomorphism</button>
+        <button class="nav-item">03 — Connectedness</button>
+        <button class="nav-item">04 — Homotopy</button>
+        <button class="nav-item">05 — Manifolds</button>
+        <button class="nav-item">06 — Simplicial Complexes</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        MATHEMATICAL LABORATORY<br />
+        VERSION 0.1.0
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">MATHEMATICAL EXPLORATION / 001</span>
+          <h1>Topological Space</h1>
+        </div>
+        <div class="status">
+          <span class="status-dot"></span>
+          WEBGL ENVIRONMENT ACTIVE
+        </div>
+      </header>
+
+      <section class="laboratory">
+        <div class="viewport" id="viewport">
+          <div class="viewport-label">
+            <span>FORM VIEW</span>
+            <span>3D / INTERACTIVE SPACE</span>
+          </div>
+          <div class="object-label">SURFACE_001</div>
+          <div class="viewport-help">DRAG TO ROTATE · SCROLL TO ZOOM</div>
+        </div>
+
+        <aside class="inspector">
+          <div class="panel-heading">MATHEMATICAL INSPECTOR</div>
+
+          <div class="inspector-section">
+            <span class="eyebrow">CURRENT OBJECT</span>
+            <h2>Parametric Surface</h2>
+            <p>A three-dimensional surface for exploring spatial structure and continuous deformation.</p>
+          </div>
+
+          <div class="inspector-section">
+            <span class="eyebrow">TOPOLOGICAL SPACE</span>
+            <div class="equation">(X, 𝒯)</div>
+            <p>A set X equipped with a topology 𝒯 consisting of open subsets.</p>
+          </div>
+
+          <div class="inspector-section">
+            <span class="eyebrow">VIEW CONTROLS</span>
+            <button id="wireframe" class="control-button">Toggle Wireframe</button>
+            <button id="reset" class="control-button">Reset View</button>
+          </div>
+
+          <div class="inspector-section">
+            <span class="eyebrow">RENDER STATUS</span>
+            <div class="render-status" id="render-status">Initializing renderer...</div>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="bottom-bar">
+        <span>TOPOLOGY / CONTINUITY STUDIO</span>
+        <span>FORM IS AN EVENT, NOT AN OBJECT.</span>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
