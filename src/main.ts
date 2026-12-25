@@ -116,17 +116,65 @@ document.querySelector('#reset')?.addEventListener('click', () => {
 let dragging = false;
 let previousX = 0;
 let previousY = 0;
+let pinchDistance = 0;
 let rotationX = 0;
 let rotationY = 0;
 
+const activePointers = new Map<number, { x: number; y: number }>();
+
+renderer.domElement.style.touchAction = 'none';
+
+function getPointerDistance(): number {
+  const points = Array.from(activePointers.values());
+
+  if (points.length < 2) return 0;
+
+  return Math.hypot(
+    points[1].x - points[0].x,
+    points[1].y - points[0].y
+  );
+}
+
 renderer.domElement.addEventListener('pointerdown', event => {
-  dragging = true;
-  previousX = event.clientX;
-  previousY = event.clientY;
+  activePointers.set(event.pointerId, {
+    x: event.clientX,
+    y: event.clientY
+  });
+
   renderer.domElement.setPointerCapture(event.pointerId);
+
+  if (activePointers.size === 1) {
+    dragging = true;
+    previousX = event.clientX;
+    previousY = event.clientY;
+  } else if (activePointers.size === 2) {
+    dragging = false;
+    pinchDistance = getPointerDistance();
+  }
 });
 
 renderer.domElement.addEventListener('pointermove', event => {
+  if (!activePointers.has(event.pointerId)) return;
+
+  activePointers.set(event.pointerId, {
+    x: event.clientX,
+    y: event.clientY
+  });
+
+  if (activePointers.size === 2) {
+    const currentDistance = getPointerDistance();
+
+    if (pinchDistance > 0 && currentDistance > 0) {
+      camera.position.multiplyScalar(
+        pinchDistance / currentDistance
+      );
+      camera.position.clampLength(2.5, 12);
+    }
+
+    pinchDistance = currentDistance;
+    return;
+  }
+
   if (!dragging) return;
 
   rotationY += (event.clientX - previousX) * 0.008;
@@ -136,13 +184,22 @@ renderer.domElement.addEventListener('pointermove', event => {
   previousY = event.clientY;
 });
 
-renderer.domElement.addEventListener('pointerup', () => {
-  dragging = false;
-});
+function endPointer(event: PointerEvent) {
+  activePointers.delete(event.pointerId);
 
-renderer.domElement.addEventListener('pointercancel', () => {
-  dragging = false;
-});
+  if (activePointers.size === 1) {
+    const remaining = Array.from(activePointers.values())[0];
+    previousX = remaining.x;
+    previousY = remaining.y;
+    dragging = true;
+  } else {
+    dragging = false;
+    pinchDistance = 0;
+  }
+}
+
+renderer.domElement.addEventListener('pointerup', endPointer);
+renderer.domElement.addEventListener('pointercancel', endPointer);
 
 renderer.domElement.addEventListener('wheel', event => {
   event.preventDefault();
