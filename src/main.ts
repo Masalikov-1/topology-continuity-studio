@@ -60,7 +60,25 @@ const initial = createSurface('torus');
 const surface = new THREE.Mesh(initial.geometry, material);
 
 scene.add(surface);
+const cameraDirection = new THREE.Vector3(4, 3, 5).normalize();
 
+function fitCameraToGeometry(geometry: THREE.BufferGeometry) {
+  geometry.computeBoundingSphere();
+
+  const sphere = geometry.boundingSphere;
+  if (!sphere) return;
+
+  const distance =
+    sphere.radius /
+    Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) *
+    1.35;
+
+  camera.position
+    .copy(sphere.center)
+    .addScaledVector(cameraDirection, distance);
+
+  camera.lookAt(sphere.center);
+}
 const grid = new THREE.GridHelper(12, 24, '#5b5487', '#302d50');
 grid.position.y = -1.8;
 scene.add(grid);
@@ -86,6 +104,7 @@ function updateGeometry(type: SurfaceType) {
 
   surface.geometry.dispose();
   surface.geometry = result.geometry;
+  fitCameraToGeometry(result.geometry);
 
   if (equation) equation.textContent = result.equation;
   if (description) description.textContent = result.description;
@@ -113,7 +132,13 @@ document.querySelector('#reset')?.addEventListener('click', () => {
   camera.lookAt(0, 0, 0);
 });
 
-let dragging = false;
+document.querySelector('#reset')?.addEventListener('click', () => {
+  rotationX = 0;
+  rotationY = 0;
+  fitCameraToGeometry(surface.geometry);
+});
+
+let dragging = false
 let previousX = 0;
 let previousY = 0;
 let pinchDistance = 0;
