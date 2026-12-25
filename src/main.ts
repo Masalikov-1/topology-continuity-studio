@@ -105,6 +105,7 @@ const equation = document.querySelector<HTMLDivElement>('#geometry-equation');
 const description = document.querySelector<HTMLParagraphElement>('#geometry-description');
 const stats = document.querySelector<HTMLParagraphElement>('#geometry-stats');
 const parameterPanel = document.querySelector<HTMLDivElement>('#geometry-parameters');
+const topologyProperties = document.querySelector<HTMLDivElement>('#topology-properties');
 
 let currentType: SurfaceType = 'torus';
 let currentParameters: SurfaceParameters = getDefaultParameters(currentType);
@@ -165,11 +166,49 @@ function updateGeometry(type: SurfaceType, fitCamera = true) {
   if (equation) equation.textContent = result.equation;
   if (description) description.textContent = result.description;
 
-  const data = inspectGeometry(result.geometry);
+  const data = inspectGeometry(result.geometry, type);
 
   if (stats) {
     stats.textContent =
-      `Vertices: ${data.vertices} | Triangles: ${data.triangles}`;
+      `Vertices: ${data.vertices} | Triangles: ${data.triangles} | Mesh edges: ${data.edges}`;
+  }
+
+  if (topologyProperties) {
+    const topology = data.topology;
+
+    const rows: [string, string][] = [
+      ['Euler characteristic', `χ = ${topology.eulerCharacteristic}`],
+      ['Orientability', topology.orientable ? 'Orientable' : 'Non-orientable'],
+      [
+        'Boundary',
+        topology.boundaryComponents === 0
+          ? 'Closed · No boundary'
+          : `${topology.boundaryComponents} component(s)`
+      ],
+      [
+        topology.genus !== undefined ? 'Genus' : 'Cross-cap number',
+        String(topology.genus ?? topology.crosscapNumber)
+      ],
+      ['Classification', topology.classification]
+    ];
+
+    topologyProperties.replaceChildren();
+
+    for (const [label, value] of rows) {
+      const row = document.createElement('div');
+      row.className = 'topology-row';
+
+      const labelElement = document.createElement('span');
+      labelElement.className = 'topology-label';
+      labelElement.textContent = label;
+
+      const valueElement = document.createElement('strong');
+      valueElement.className = 'topology-value';
+      valueElement.textContent = value;
+
+      row.append(labelElement, valueElement);
+      topologyProperties.appendChild(row);
+    }
   }
 }
 

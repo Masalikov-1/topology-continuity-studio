@@ -252,3 +252,39 @@ h1 { font-size: 25px; }
   outline: 2px solid #8feaff;
   outline-offset: 3px;
 }
+
+/* M4.4 — Mathematical Inspector */
+
+.topology-properties {
+  display: grid;
+  gap: 13px;
+  margin-top: 18px;
+}
+
+.topology-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid #292743;
+}
+
+.topology-label {
+  color: #9290b5;
+  font-size: 10px;
+  letter-spacing: 0.7px;
+}
+
+.topology-value {
+  color: #a9edff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.inspector-note {
+  margin-top: 14px;
+  font-size: 10px !important;
+  color: #777493 !important;
+  line-height: 1.6 !important;
+}
