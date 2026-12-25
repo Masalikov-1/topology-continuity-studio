@@ -2,161 +2,145 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#080817" />
-  <meta name="description" content="An interactive mathematical topology laboratory." />
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f7fa">
+  <meta name="description" content="Explore topology through interactive geometry, continuous forms and mathematical transformations.">
   <title>Topology — Continuity Studio</title>
+  <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg">
 </head>
-
 <body>
-  <div id="app">
+  <div class="site-shell">
 
-    <aside class="sidebar">
+    <header class="site-header">
+      <a class="brand" href="%BASE_URL%">
+        <span class="brand-symbol">T</span>
+        <span class="brand-name">TOPOLOGY</span>
+      </a>
 
-      <div class="brand">
-        <div class="brand-mark">T</div>
-        <div>
-          <strong>TOPOLOGY</strong>
-          <span>CONTINUITY STUDIO</span>
-        </div>
-      </div>
-
-      <div class="nav-label">EXPLORATION INDEX</div>
-
-      <nav id="module-list">
-        <button class="nav-item active">01 — Topological Spaces</button>
-        <button class="nav-item">02 — Continuity & Homeomorphism</button>
-        <button class="nav-item">03 — Connectedness</button>
-        <button class="nav-item">04 — Homotopy</button>
-        <button class="nav-item">05 — Manifolds</button>
-        <button class="nav-item">06 — Simplicial Complexes</button>
+      <nav class="main-nav">
+        <a href="#about">About</a>
+        <a href="#collections">Collections</a>
+        <a href="#concepts">Concepts</a>
       </nav>
 
-      <div class="sidebar-footer">
-        MATHEMATICAL LABORATORY<br />
-        VERSION 0.1.0
+      <div class="header-actions">
+        <button id="theme-toggle" class="theme-toggle">Dark mode</button>
+        <a class="create-button" href="%BASE_URL%laboratory/">
+          Open Laboratory <span>↗</span>
+        </a>
       </div>
+    </header>
 
-    </aside>
+    <main class="dashboard">
 
-    <main class="workspace">
+      <section class="hero-panel">
+        <div class="hero-art">
+         <div id="hero-canvas" aria-hidden="true"></div>
+          <div class="art-grid"></div>
 
-      <header class="topbar">
-        <div>
-          <span class="eyebrow">MATHEMATICAL EXPLORATION / 001</span>
-          <h1>Topological Space</h1>
-        </div>
-
-        <div class="status">
-          <span class="status-dot"></span>
-          WEBGL ENVIRONMENT ACTIVE
-        </div>
-      </header>
-
-      <section class="laboratory">
-
-        <div class="viewport" id="viewport">
-
-          <div class="viewport-label">
-            <span>FORM VIEW</span>
-            <span>3D / INTERACTIVE SPACE</span>
-          </div>
-
-          <div class="object-label">SURFACE_001</div>
-
-          <div class="viewport-help">
-            DRAG TO ROTATE · PINCH TO ZOOM
-          </div>
-
-        </div>
-
-        <aside class="inspector">
-
-          <div class="panel-heading">
-            MATHEMATICAL INSPECTOR
-          </div>
-
-          <div class="inspector-section">
-            <span class="eyebrow">CURRENT OBJECT</span>
-            <h2>Parametric Surface</h2>
+          <div class="hero-note" id="about">
+            <span class="eyebrow">MATHEMATICAL EXPLORATION</span>
+            <h3>Beyond ordinary geometry.</h3>
             <p>
-              A three-dimensional surface for exploring
-              spatial structure and continuous deformation.
+              Discover spaces, surfaces and the
+              structures that connect them.
             </p>
           </div>
 
-          <div class="inspector-section">
-            <span class="eyebrow">GEOMETRY SELECTOR</span>
+          <div class="art-caption">
+            <span>FIG. 001</span>
+            <span>CONTINUOUS FORM STUDY</span>
+          </div>
+        </div>
 
-            <select id="surface-selector" class="control-button">
-              <option value="sphere">Sphere</option>
-              <option value="torus">Torus</option>
-              <option value="mobius">Möbius Strip</option>
-              <option value="klein">Klein Bottle</option>
-            </select>
-
-            <div id="geometry-equation" class="equation">
-              x² + y² + z² = r²
-            </div>
-
-            <p id="geometry-description">
-              Select a surface to explore its geometry.
-            </p>
-
-            <p id="geometry-stats">
-              Geometry statistics will appear here.
-            </p>
+        <div class="hero-content">
+          <div class="hero-kicker">
+            <span class="pill">Mathematics</span>
+            <span>Explore the nature of space</span>
           </div>
 
-          <div class="inspector-section">
-            <span class="eyebrow">TOPOLOGICAL SPACE</span>
+          <h1>
+            Form is an event,<br>
+            <span>not an object.</span>
+          </h1>
 
-            <div class="equation">(X, 𝒯)</div>
-
+          <div class="hero-bottom">
             <p>
-              A set X equipped with a topology 𝒯
-              consisting of open subsets.
+              An interactive visual laboratory for
+              exploring topology, geometry and
+              continuous transformations.
             </p>
+
+            <a class="primary-button" href="%BASE_URL%laboratory/">
+              Enter the Laboratory <span>↗</span>
+            </a>
           </div>
 
-          <div class="inspector-section">
-            <span class="eyebrow">VIEW CONTROLS</span>
-
-            <button id="wireframe" class="control-button">
-              Toggle Wireframe
-            </button>
-
-            <button id="reset" class="control-button">
-              Reset View
-            </button>
+          <div class="hero-tags">
+            <span>3D Geometry</span>
+            <span>Topology</span>
+            <span>Mathematical Visualization</span>
           </div>
-
-          <div class="inspector-section">
-
-            <span class="eyebrow">RENDER STATUS</span>
-
-            <div class="render-status" id="render-status">
-              Initializing renderer...
-            </div>
-          </div>
-
-        </aside>
-
+        </div>
       </section>
 
-      <footer class="bottom-bar">
-        <span>TOPOLOGY / CONTINUITY STUDIO</span>
-        <span>FORM IS AN EVENT, NOT AN OBJECT.</span>
-      </footer>
+      <aside class="side-panel">
 
+        <a class="feature-card how-card" href="#about">
+          <div class="card-top">
+            <span>01 / INTRODUCTION</span>
+            <span class="circle-arrow">↗</span>
+          </div>
+          <div class="card-content">
+            <span class="card-label">HOW IT WORKS</span>
+            <h2>See mathematics<br>in another dimension.</h2>
+          </div>
+          <span class="card-foot">VISUAL EXPLORATION</span>
+        </a>
+
+        <a class="feature-card collection-card"
+           id="collections" href="%BASE_URL%laboratory/">
+          <div class="mini-objects">
+            <span>◉</span><span>◎</span><span>◌</span><span>◍</span>
+          </div>
+          <div>
+            <span class="card-label">DISCOVER</span>
+            <h2>Explore<br>Collections</h2>
+          </div>
+          <span class="circle-arrow">↗</span>
+        </a>
+
+        <a class="feature-card concept-card"
+           id="concepts" href="%BASE_URL%laboratory/">
+          <div class="concept-decoration">∿ ∞ ∩ ∪</div>
+          <div class="card-top">
+            <span>MATHEMATICAL INDEX</span>
+            <span class="circle-arrow">↗</span>
+          </div>
+          <div class="card-content">
+            <span class="card-label">LEARN THE STRUCTURE</span>
+            <h2>Concepts &<br>Connections</h2>
+          </div>
+        </a>
+
+        <div class="side-footer">
+          <span>TOPOLOGY / 0.2.0</span>
+          <span>LIGHT / DARK</span>
+        </div>
+
+      </aside>
     </main>
+
+    <footer class="site-footer">
+      <span>TOPOLOGY — CONTINUITY STUDIO</span>
+      <span>A VISUAL MATHEMATICAL LABORATORY</span>
+      <span>2026</span>
+    </footer>
 
   </div>
 
-  <script type="module" src="/src/main.ts"></script>
-
+  <script type="module" src="/src/landing.ts"></script>
 </body>
 </html>
 
