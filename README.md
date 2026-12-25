@@ -1,53 +1,91 @@
 # Topology — Continuity Studio
 
-An interactive mathematical laboratory for exploring topology through 3D visualization, continuous deformation, and structural experiments.
+An interactive mathematical laboratory for exploring topology through 3D visualization, geometric transformations, and structural experiments.
 
-## Project vision
+## Project Vision
 
 **What remains invariant when space undergoes continuous deformation?**
 
-Topology — Continuity Studio is a desktop-first web application designed to make topological ideas explorable. It connects visual intuition with formal mathematical definitions and carefully distinguishes visual demonstrations from mathematical proof.
+Topology — Continuity Studio is a desktop-first mathematical visualization environment. It connects visual intuition with formal mathematical definitions while distinguishing visual demonstrations from mathematical proof.
 
-## Planned modules
+## Current Modules
 
-1. **Topological Spaces** — open and closed sets, neighborhoods, interior, closure, and boundary.
-2. **Continuity & Homeomorphism** — continuous maps, deformation, and topological equivalence.
-3. **Connectedness & Compactness** — connected spaces, path-connectedness, and compactness.
-4. **Homotopy & Fundamental Group** — loops, homotopies, and fundamental-group intuition.
-5. **Surfaces & Manifolds** — surfaces, local charts, and global topology.
-6. **Simplicial Complexes & Homology** — vertices, edges, faces, boundary operators, cycles, and Betti numbers.
+### 01 — Topological Spaces
+- Interactive parametric surfaces
+- Sphere, Torus, Möbius Strip, and Klein Bottle
+- Geometry parameter controls
+- Solid and wireframe rendering
+- Grid, axes, orbit, pan, zoom, and reset controls
+- Mathematical Inspector
+- Canonical topological invariants
 
-## Planned technology
+### M5 — Transformation System
+
+**M5.1 — Transformation Engine Core**
+- Translation
+- Rotation
+- Scaling
+- Reflection
+- Shear
+- 4×4 transformation matrices
+- Transformation composition
+- Finite-value and singular-matrix validation
+- Transactional geometry updates
+- Baseline restoration and operation management
+
+M5.1 has been implemented, tested, and committed.
+
+## Development Roadmap
+
+- [x] M1 — Core Environment
+- [x] M2 — Mathematical Geometry
+- [x] M4.1 — Interaction Core
+- [x] M4.2 — Geometry Parameters
+- [x] M4.3 — Display System
+- [x] M4.4 — Mathematical Inspector
+- [x] M5.1 — Transformation Engine Core
+- [ ] M5.2 — Parametric Deformation
+- [ ] M5.3 — Geometric Transformation Interface
+- [ ] M5.4 — Continuous Transformation Animation
+- [ ] M5.5 — Transformation Inspector
+- [ ] M5.6 — Transformation Laboratory
+
+## Planned Exploration Modules
+
+1. Topological Spaces
+2. Continuity & Homeomorphism
+3. Connectedness
+4. Homotopy
+5. Manifolds
+6. Simplicial Complexes
+
+Modules 02–06 are planned and not yet implemented.
+
+## Technology
 
 - TypeScript
 - Three.js
 - Vite
-- MathJax or KaTeX
+- HTML5
+- CSS3
 
-## Development principles
+## Development Principles
 
 - Mathematical correctness takes priority over visual spectacle.
 - Interactive controls must perform real operations.
 - Visual intuition must be distinguished from formal verification.
-- Mathematical properties must not be declared invariant merely because an animation appears to preserve them.
-- Build incrementally, test each module, and keep the architecture modular.
+- Topological invariants must not be inferred from raw rendering mesh statistics.
+- Continuous deformations must be distinguished from topology-changing operations.
+- Build incrementally and validate each milestone.
 
-## Development roadmap
+## Target Platform
 
-- [ ] M0 — Repository and project setup
-- [ ] M1 — Three.js core environment
-- [ ] M2 — Mathematical geometry
-- [ ] M3 — Deformation Lab
-- [ ] M4 — Six topology modules
-- [ ] M5 — Structural visualization and homology
-- [ ] M6 — Optimization, testing, and v0.1.0 release
+- Runtime: Windows desktop PC
+- Development and repository management: Termux and Windows
+- Build system: Vite
 
-## Target platform
+## Current Status
 
-Development and runtime target: Windows desktop PC. Termux is used for repository management and Git commits.
+**Active Development — M5.1 Complete**
 
-## Status
-
-**Pre-development / M0**
-
-This repository currently contains the project overview. Implementation will proceed in documented milestones.
+The Topological Spaces laboratory and Transformation Engine Core are implemented. Development continues with M5.2.

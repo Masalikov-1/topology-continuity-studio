@@ -29,7 +29,18 @@ const camera = new THREE.PerspectiveCamera(
 camera.position.set(4, 3, 5);
 camera.lookAt(0, 0, 0);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+let renderer: THREE.WebGLRenderer;
+
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (error) {
+  if (status) {
+    status.textContent = 'WEBGL INITIALIZATION FAILED';
+    status.setAttribute('data-state', 'error');
+  }
+  console.error('WebGL initialization failed:', error);
+  throw error;
+}
 
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(viewport.clientWidth, viewport.clientHeight);
@@ -37,6 +48,21 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
 viewport.appendChild(renderer.domElement);
+
+renderer.domElement.addEventListener('webglcontextlost', event => {
+  event.preventDefault();
+  if (status) {
+    status.textContent = 'WEBGL CONTEXT LOST';
+    status.setAttribute('data-state', 'error');
+  }
+});
+
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  if (status) {
+    status.textContent = 'WEBGL CONTEXT RESTORED';
+    status.setAttribute('data-state', 'ready');
+  }
+});
 
 scene.add(new THREE.AmbientLight('#b8b5ff', 1.8));
 
@@ -414,6 +440,9 @@ observer.observe(viewport);
 
 updateGeometry(currentType);
 
-if (status) status.textContent = 'GEOMETRY ENGINE READY';
+if (status) {
+  status.textContent = 'WEBGL ACTIVE · GEOMETRY ENGINE READY';
+  status.setAttribute('data-state', 'ready');
+}
 
 animate();

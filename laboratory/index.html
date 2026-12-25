@@ -25,13 +25,32 @@
 
       <div class="nav-label">EXPLORATION INDEX</div>
 
-      <nav id="module-list">
-        <button class="nav-item active">01 — Topological Spaces</button>
-        <button class="nav-item">02 — Continuity & Homeomorphism</button>
-        <button class="nav-item">03 — Connectedness</button>
-        <button class="nav-item">04 — Homotopy</button>
-        <button class="nav-item">05 — Manifolds</button>
-        <button class="nav-item">06 — Simplicial Complexes</button>
+      <nav id="module-list" aria-label="Exploration modules">
+        <button class="nav-item active" type="button"
+          aria-current="page">
+          <span>01 — Topological Spaces</span>
+          <span class="module-state">ACTIVE</span>
+        </button>
+        <button class="nav-item unavailable" type="button" disabled>
+          <span>02 — Continuity & Homeomorphism</span>
+          <span class="module-state">COMING SOON</span>
+        </button>
+        <button class="nav-item unavailable" type="button" disabled>
+          <span>03 — Connectedness</span>
+          <span class="module-state">COMING SOON</span>
+        </button>
+        <button class="nav-item unavailable" type="button" disabled>
+          <span>04 — Homotopy</span>
+          <span class="module-state">COMING SOON</span>
+        </button>
+        <button class="nav-item unavailable" type="button" disabled>
+          <span>05 — Manifolds</span>
+          <span class="module-state">COMING SOON</span>
+        </button>
+        <button class="nav-item unavailable" type="button" disabled>
+          <span>06 — Simplicial Complexes</span>
+          <span class="module-state">COMING SOON</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -92,7 +111,7 @@
 
             <select id="surface-selector" class="control-button">
               <option value="sphere">Sphere</option>
-              <option value="torus">Torus</option>
+              <option value="torus" selected>Torus</option>
               <option value="mobius">Möbius Strip</option>
               <option value="klein">Klein Bottle</option>
             </select>

@@ -323,3 +323,35 @@ h1 { font-size: 25px; }
   color: #777493 !important;
   line-height: 1.6 !important;
 }
+
+/* Exploration module navigation */
+#module-list .nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  width: 100%;
+  font: inherit;
+  font-size: 12px;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+#module-list .nav-item.active {
+  border-color: #8171c8;
+  background: #30274d;
+}
+
+#module-list .nav-item.unavailable {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+#module-list .module-state {
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  color: #72e7d2;
+}
+
+#module-list .unavailable .module-state {
+  color: #aaa5cb;
+}

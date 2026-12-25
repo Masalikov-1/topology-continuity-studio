@@ -251,7 +251,7 @@ export function createSurface(
     case 'klein':
       return {
         geometry: createKleinGeometry(p),
-        equation: 'K(u,v): (2 + cos(u/2)sin(v) - sin(u/2)sin(2v))',
+        equation: 'Parametric 3D immersion · schematic representation',
         description: 'A closed non-orientable surface without boundary. Its 3D immersion necessarily self-intersects.'
       };
   }
