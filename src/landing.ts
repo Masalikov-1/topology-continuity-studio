@@ -1,3 +1,4 @@
+import './brand-logo';
 import './styles/landing.css';
 import './landing-scene';
 
