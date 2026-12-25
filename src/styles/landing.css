@@ -695,3 +695,249 @@ body.dark .how-card {
   font-style: normal;
   font-display: swap;
 }
+
+/* =========================================
+   NIGHT-DAY SWITCHER
+   Iridescent Glass Design
+   ========================================= */
+
+.theme-toggle {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  flex: 0 0 116px;
+  width: 116px;
+  height: 54px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #ffffffb8;
+  border-radius: 999px;
+  cursor: pointer;
+
+  background:
+    radial-gradient(ellipse at 28% 15%, #ffffff 0%, transparent 45%),
+    linear-gradient(125deg, #f5edff, #dceafa 48%, #f2e5ff);
+
+  box-shadow:
+    inset 0 2px 5px #ffffff,
+    inset 0 -2px 5px #b5a9d955,
+    0 5px 18px #9186c544,
+    0 0 0 3px #c8c0e522;
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  transition:
+    background .45s ease,
+    box-shadow .45s ease,
+    border-color .45s ease;
+}
+
+.theme-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: inherit;
+
+  background:
+    linear-gradient(
+      155deg,
+      #ffffffaa 0%,
+      #ffffff12 38%,
+      #a9baff25 70%,
+      #ffffff77 100%
+    );
+
+  pointer-events: none;
+}
+
+.theme-toggle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      110deg,
+      transparent 20%,
+      #ffffff66 42%,
+      #c6b1ff55 52%,
+      transparent 75%
+    );
+  pointer-events: none;
+}
+
+.theme-orb {
+  position: absolute;
+  z-index: 2;
+  top: 4px;
+  left: 4px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffffc9;
+  border-radius: 50%;
+
+  background:
+    radial-gradient(circle at 32% 25%, #ffffff 0%, #ffffff66 20%, transparent 45%),
+    linear-gradient(145deg, #f9edff, #c7c1ed 55%, #a7cbdc);
+
+  box-shadow:
+    inset 2px 3px 8px #ffffffd9,
+    inset -3px -4px 10px #8171b655,
+    0 3px 12px #7565a955,
+    0 0 15px #ffffffaa;
+
+  transition:
+    left .55s cubic-bezier(.2,.85,.25,1.2),
+    background .45s ease,
+    box-shadow .45s ease;
+}
+
+.theme-icon {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition:
+    color .4s ease,
+    opacity .4s ease,
+    filter .4s ease;
+}
+
+.theme-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.theme-icon-sun {
+  left: 11px;
+  color: #37365f;
+  filter: drop-shadow(0 1px 2px #ffffff99);
+}
+
+.theme-icon-moon {
+  right: 11px;
+  color: #8f91bd;
+  opacity: .75;
+}
+
+/* NIGHT MODE */
+
+body.dark .theme-toggle {
+  border-color: #a9a0e877;
+
+  background:
+    radial-gradient(ellipse at 75% 20%, #7656a344, transparent 48%),
+    linear-gradient(120deg, #171426, #090b1d 55%, #25152f);
+
+  box-shadow:
+    inset 0 2px 8px #ffffff16,
+    inset 0 -3px 8px #00000088,
+    0 5px 22px #080817aa,
+    0 0 0 3px #a28bff16;
+}
+
+body.dark .theme-toggle::before {
+  background:
+    linear-gradient(
+      155deg,
+      #ffffff20,
+      #ffffff04 40%,
+      #a58aff18 75%,
+      #ffffff12
+    );
+}
+
+body.dark .theme-toggle::after {
+  background:
+    linear-gradient(
+      110deg,
+      transparent 15%,
+      #7f6bcf22 42%,
+      #d59bff33 55%,
+      transparent 80%
+    );
+}
+
+body.dark .theme-orb {
+  left: 66px;
+  border-color: #d4caffaa;
+
+  background:
+    radial-gradient(circle at 30% 22%, #ffffffdd, transparent 30%),
+    linear-gradient(145deg, #a8a1d7, #4c3d79 58%, #342344);
+
+  box-shadow:
+    inset 2px 3px 9px #ffffff77,
+    inset -4px -5px 12px #100d2a99,
+    0 0 15px #9d76ff88,
+    0 0 26px #ed91ff44;
+}
+
+body.dark .theme-icon-sun {
+  color: #77728f;
+  opacity: .48;
+  filter: none;
+}
+
+body.dark .theme-icon-moon {
+  color: #e8f6ff;
+  opacity: 1;
+  filter:
+    drop-shadow(0 0 4px #8beaff)
+    drop-shadow(0 0 8px #c18aff);
+}
+
+/* ACCESSIBILITY */
+
+.theme-toggle:focus-visible {
+  outline: 3px solid #8bdfff;
+  outline-offset: 5px;
+}
+
+@media (max-width: 560px) {
+  .theme-toggle {
+    flex-basis: 104px;
+    width: 104px;
+    height: 48px;
+  }
+
+  .theme-orb {
+    width: 38px;
+    height: 38px;
+  }
+
+  body.dark .theme-orb {
+    left: 60px;
+  }
+
+  .theme-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .theme-icon-sun {
+    left: 10px;
+  }
+
+  .theme-icon-moon {
+    right: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle,
+  .theme-orb,
+  .theme-icon {
+    transition: none;
+  }
+}
+
