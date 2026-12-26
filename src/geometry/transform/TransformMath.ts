@@ -38,7 +38,29 @@ export function createTransformMatrix(
         'XYZ'
       );
 
-      matrix.makeRotationFromEuler(euler);
+      const rotationMatrix = new THREE.Matrix4()
+        .makeRotationFromEuler(euler);
+
+      const pivot = parameters.pivot ?? identityVector;
+      assertFinite([pivot.x, pivot.y, pivot.z], 'Rotation pivot');
+
+      const toOrigin = new THREE.Matrix4().makeTranslation(
+        -pivot.x,
+        -pivot.y,
+        -pivot.z
+      );
+
+      const fromOrigin = new THREE.Matrix4().makeTranslation(
+        pivot.x,
+        pivot.y,
+        pivot.z
+      );
+
+      // M = T(p) * R * T(-p)
+      matrix.copy(fromOrigin)
+        .multiply(rotationMatrix)
+        .multiply(toOrigin);
+
       break;
     }
 

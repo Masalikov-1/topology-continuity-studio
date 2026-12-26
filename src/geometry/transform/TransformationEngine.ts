@@ -10,8 +10,23 @@ import type {
   TopologyEffect,
   TransformResult,
   TransformState,
-  TransformStep
+  TransformStep,
+  TransformParameters
 } from './TransformTypes';
+
+function cloneTransformStep(step: TransformStep): TransformStep {
+  const parameters = Object.fromEntries(
+    Object.entries(step.parameters).map(([key, value]) => [
+      key,
+      value && typeof value === 'object' ? { ...value } : value
+    ])
+  ) as TransformParameters;
+
+  return {
+    ...step,
+    parameters
+  };
+}
 
 export class TransformationEngine {
   private readonly geometry: THREE.BufferGeometry;
@@ -42,7 +57,7 @@ export class TransformationEngine {
   }
 
   get operations(): readonly TransformStep[] {
-    return this.state.operations;
+    return this.state.operations.map(cloneTransformStep);
   }
 
   get isModified(): boolean {
@@ -60,10 +75,7 @@ export class TransformationEngine {
 
     const candidate = [
       ...this.state.operations,
-      {
-        ...step,
-        parameters: { ...step.parameters }
-      }
+      cloneTransformStep(step)
     ];
 
     return this.commit(candidate);
@@ -112,13 +124,13 @@ export class TransformationEngine {
     const candidate = this.state.operations.map(operation => {
       if (operation.id !== id) return operation;
 
-      return {
+      return cloneTransformStep({
         ...operation,
         parameters: updated.parameters
           ? { ...operation.parameters, ...updated.parameters }
           : operation.parameters,
         topologyEffect: updated.topologyEffect ?? operation.topologyEffect
-      };
+      });
     });
 
     return this.commit(candidate);

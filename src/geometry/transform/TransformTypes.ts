@@ -30,6 +30,7 @@ export interface TransformShear {
 export interface TransformParameters {
   translation?: TransformVector;
   rotation?: TransformVector;
+  pivot?: TransformVector;
   scaling?: TransformVector;
   reflection?: TransformVector;
   shear?: TransformShear;
