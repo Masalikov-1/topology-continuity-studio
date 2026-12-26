@@ -18,6 +18,59 @@ describe('TransformationEngine', () => {
     enabled: true
   });
 
+  it('applies reflection to geometry positions', () => {
+    const result = engine.addOperation({
+      id: 'reflection-1',
+      operation: 'reflection',
+      parameters: {
+        reflection: { x: -1, y: 1, z: 1 }
+      },
+      topologyEffect: 'preserving',
+      enabled: true
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.appliedOperations).toBe(1);
+
+    expect(Array.from(
+      geometry.getAttribute('position').array
+    )).toEqual([
+      -1, 0, 0,
+      0, 1, 0,
+      0, 0, 1
+    ]);
+  });
+
+  it('applies shear to geometry positions', () => {
+    const result = engine.addOperation({
+      id: 'shear-1',
+      operation: 'shear',
+      parameters: {
+        shear: {
+          xy: 1,
+          xz: 0,
+          yx: 0,
+          yz: 0,
+          zx: 0,
+          zy: 0
+        }
+      },
+      topologyEffect: 'preserving',
+      enabled: true
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.appliedOperations).toBe(1);
+
+    expect(Array.from(
+      geometry.getAttribute('position').array
+    )).toEqual([
+      1, 0, 0,
+      1, 1, 0,
+      0, 0, 1
+    ]);
+  });
+
   beforeEach(() => {
     geometry = new THREE.BufferGeometry();
 
