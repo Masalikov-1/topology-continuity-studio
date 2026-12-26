@@ -355,3 +355,153 @@ h1 { font-size: 25px; }
 #module-list .unavailable .module-state {
   color: #aaa5cb;
 }
+
+/* M5.4-A — Transformation Panel */
+
+#transformation-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.transform-label,
+.transform-parameter label {
+  display: block;
+  margin-bottom: 6px;
+  color: #a9a9c8;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.transform-parameters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.transform-parameter {
+  min-width: 0;
+}
+
+.transform-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 7px;
+  border: 1px solid #343451;
+  border-radius: 7px;
+  outline: none;
+  background: #17172e;
+  color: #f0efff;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.transform-input:focus {
+  border-color: #8b83ff;
+  box-shadow: 0 0 0 2px rgb(139 131 255 / 15%);
+}
+
+.transform-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #292943;
+}
+
+#transform-operation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.transform-empty {
+  margin: 0;
+  color: #777792;
+  font-size: 0.8rem;
+}
+
+.transform-operation-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #30304c;
+  border-radius: 8px;
+  background: #17172e;
+}
+
+.transform-operation-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.transform-operation-name {
+  color: #e6e4ff;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.transform-operation-detail {
+  color: #9292b1;
+  font-size: 0.7rem;
+  overflow-wrap: anywhere;
+}
+
+.transform-operation-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.transform-operation-actions button {
+  padding: 5px 8px;
+  border: 1px solid #41415e;
+  border-radius: 6px;
+  background: #22223d;
+  color: #d8d6f5;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+.transform-operation-actions button:hover {
+  border-color: #8b83ff;
+}
+
+.transform-operation-item.is-disabled {
+  opacity: 0.45;
+}
+
+.transform-status {
+  padding: 9px 10px;
+  border-left: 2px solid #7770dc;
+  border-radius: 4px;
+  background: #19192f;
+  color: #b8b5e8;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#add-transform,
+#reset-transform {
+  width: 100%;
+}
+
+@media (max-width: 850px) {
+  .transform-parameters {
+    gap: 6px;
+  }
+
+  .transform-input {
+    padding: 10px 6px;
+  }
+}
+

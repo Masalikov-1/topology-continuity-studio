@@ -10,6 +10,12 @@ import {
 } from './geometry/SurfaceFactory';
 
 import { inspectGeometry } from './geometry/GeometryInspector';
+import { TransformationEngine } from './geometry/transform/TransformationEngine';
+import type {
+  TransformOperation,
+  TransformStep,
+  TransformVector
+} from './geometry/transform/TransformTypes';
 
 const viewport = document.querySelector<HTMLDivElement>('#viewport');
 const status = document.querySelector<HTMLDivElement>('#render-status');
@@ -87,6 +93,8 @@ const material = new THREE.MeshPhysicalMaterial({
 
 const initial = createSurface('torus');
 const surface = new THREE.Mesh(initial.geometry, material);
+let transformationEngine = new TransformationEngine(surface.geometry);
+let operationSequence = 0;
 
 scene.add(surface);
 
@@ -132,6 +140,13 @@ const description = document.querySelector<HTMLParagraphElement>('#geometry-desc
 const stats = document.querySelector<HTMLParagraphElement>('#geometry-stats');
 const parameterPanel = document.querySelector<HTMLDivElement>('#geometry-parameters');
 const topologyProperties = document.querySelector<HTMLDivElement>('#topology-properties');
+
+const transformSelector = document.querySelector<HTMLSelectElement>('#transform-operation');
+const transformParameters = document.querySelector<HTMLDivElement>('#transform-parameters');
+const addTransformButton = document.querySelector<HTMLButtonElement>('#add-transform');
+const transformList = document.querySelector<HTMLDivElement>('#transform-operation-list');
+const transformStatus = document.querySelector<HTMLDivElement>('#transform-status');
+const resetTransformButton = document.querySelector<HTMLButtonElement>('#reset-transform');
 
 let currentType: SurfaceType = 'torus';
 let currentParameters: SurfaceParameters = getDefaultParameters(currentType);
@@ -179,11 +194,229 @@ function renderParameterControls() {
   }
 }
 
+
+function setTransformStatus(message: string, isError = false) {
+  if (!transformStatus) return;
+  transformStatus.textContent = message;
+  transformStatus.dataset.state = isError ? 'error' : 'ready';
+}
+
+function renderTransformControls() {
+  if (!transformParameters || !transformSelector) return;
+
+  transformParameters.replaceChildren();
+
+  const operation = transformSelector.value as TransformOperation;
+  const defaults = operation === 'scaling' ? 1 : 0;
+
+  const limits = operation === 'rotation'
+    ? { min: -360, max: 360, step: 1 }
+    : operation === 'scaling'
+      ? { min: 0.1, max: 3, step: 0.1 }
+      : { min: -3, max: 3, step: 0.1 };
+
+  for (const axis of ['x', 'y', 'z'] as const) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'transform-parameter';
+
+    const label = document.createElement('label');
+    label.textContent = axis.toUpperCase();
+    label.htmlFor = `transform-${axis}`;
+
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.id = `transform-${axis}`;
+    input.dataset.axis = axis;
+    input.className = 'transform-input';
+    input.min = String(limits.min);
+    input.max = String(limits.max);
+    input.step = String(limits.step);
+    input.value = String(defaults);
+
+    wrapper.append(label, input);
+    transformParameters.appendChild(wrapper);
+  }
+}
+
+function readTransformVector(): TransformVector | null {
+  const values: number[] = [];
+
+  for (const axis of ['x', 'y', 'z'] as const) {
+    const input = transformParameters?.querySelector<HTMLInputElement>(
+      `[data-axis="${axis}"]`
+    );
+
+    if (!input || input.value.trim() === '') return null;
+
+    const value = input.valueAsNumber;
+    if (!Number.isFinite(value)) return null;
+
+    values.push(value);
+  }
+
+  return { x: values[0], y: values[1], z: values[2] };
+}
+
+function formatTransformParameters(step: TransformStep): string {
+  const vector =
+    step.parameters.translation ??
+    step.parameters.rotation ??
+    step.parameters.scaling;
+
+  if (!vector) return '';
+
+  const suffix = step.operation === 'rotation' ? '°' : '';
+  return `X ${vector.x}${suffix} · Y ${vector.y}${suffix} · Z ${vector.z}${suffix}`;
+}
+
+function renderOperationList() {
+  if (!transformList) return;
+
+  transformList.replaceChildren();
+  const operations = transformationEngine.operations;
+
+  if (operations.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'transform-empty';
+    empty.textContent = 'No operations applied.';
+    transformList.appendChild(empty);
+    return;
+  }
+
+  for (const step of operations) {
+    const item = document.createElement('div');
+    item.className = 'transform-operation-item';
+
+    if (!step.enabled) item.classList.add('is-disabled');
+
+    const info = document.createElement('div');
+    info.className = 'transform-operation-info';
+
+    const name = document.createElement('strong');
+    name.className = 'transform-operation-name';
+    name.textContent =
+      step.operation.charAt(0).toUpperCase() + step.operation.slice(1);
+
+    const detail = document.createElement('span');
+    detail.className = 'transform-operation-detail';
+    detail.textContent = formatTransformParameters(step);
+
+    info.append(name, detail);
+
+    const actions = document.createElement('div');
+    actions.className = 'transform-operation-actions';
+
+    const toggleLabel = document.createElement('label');
+    toggleLabel.textContent = 'On';
+
+    const toggle = document.createElement('input');
+    toggle.type = 'checkbox';
+    toggle.checked = step.enabled;
+    toggle.setAttribute('aria-label', `Enable ${step.operation}`);
+
+    toggle.addEventListener('change', () => {
+      const result = transformationEngine.setOperationEnabled(
+        step.id,
+        toggle.checked
+      );
+
+      setTransformStatus(
+        result.success
+          ? `${step.operation} ${toggle.checked ? 'enabled' : 'disabled'}.`
+          : result.error ?? 'Unable to update operation.',
+        !result.success
+      );
+
+      renderOperationList();
+    });
+
+    toggleLabel.prepend(toggle);
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'control-button';
+    remove.textContent = 'Remove';
+
+    remove.addEventListener('click', () => {
+      const result = transformationEngine.removeOperation(step.id);
+
+      setTransformStatus(
+        result.success
+          ? `${step.operation} removed.`
+          : result.error ?? 'Unable to remove operation.',
+        !result.success
+      );
+
+      renderOperationList();
+    });
+
+    actions.append(toggleLabel, remove);
+    item.append(info, actions);
+    transformList.appendChild(item);
+  }
+}
+
+function addTransformOperation() {
+  const operation = transformSelector?.value as TransformOperation | undefined;
+  const vector = readTransformVector();
+
+  if (!operation || !vector) {
+    setTransformStatus('Enter valid finite values for X, Y and Z.', true);
+    return;
+  }
+
+  const parameters: TransformStep['parameters'] = {};
+
+  switch (operation) {
+    case 'translation':
+      parameters.translation = vector;
+      break;
+
+    case 'rotation':
+      parameters.rotation = vector;
+      break;
+
+    case 'scaling':
+      if ([vector.x, vector.y, vector.z].some(value => value === 0)) {
+        setTransformStatus('Scaling factors must be nonzero.', true);
+        return;
+      }
+      parameters.scaling = vector;
+      break;
+  }
+
+  const step: TransformStep = {
+    id: `transform-${++operationSequence}`,
+    operation,
+    parameters,
+    topologyEffect: 'preserving',
+    enabled: true
+  };
+
+  const result = transformationEngine.addOperation(step);
+
+  if (!result.success) {
+    setTransformStatus(result.error ?? 'Transformation failed.', true);
+    return;
+  }
+
+  setTransformStatus(
+    `${operation} applied. ${result.appliedOperations} operation(s) active.`
+  );
+
+  renderOperationList();
+}
+
 function updateGeometry(type: SurfaceType, fitCamera = true) {
   const result = createSurface(type, currentParameters);
 
   surface.geometry.dispose();
   surface.geometry = result.geometry;
+
+  // Recreate the engine whenever the surface geometry changes.
+  transformationEngine = new TransformationEngine(result.geometry);
+  renderOperationList();
+  setTransformStatus('Transformation engine ready.');
 
   if (fitCamera) {
     fitCameraToGeometry(result.geometry);
@@ -247,6 +480,24 @@ selector?.addEventListener('change', () => {
 });
 
 renderParameterControls();
+renderTransformControls();
+renderOperationList();
+
+transformSelector?.addEventListener('change', renderTransformControls);
+addTransformButton?.addEventListener('click', addTransformOperation);
+
+resetTransformButton?.addEventListener('click', () => {
+  const result = transformationEngine.reset();
+
+  setTransformStatus(
+    result.success
+      ? 'Transform reset. Original geometry restored.'
+      : result.error ?? 'Unable to reset transformation.',
+    !result.success
+  );
+
+  renderOperationList();
+});
 
 const solidButton = document.querySelector<HTMLButtonElement>('#display-solid');
 const wireframeButton = document.querySelector<HTMLButtonElement>('#display-wireframe');

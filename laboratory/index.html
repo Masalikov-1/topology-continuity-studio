@@ -143,6 +143,46 @@
             </p>
           </div>
 
+          <div class="inspector-section" id="transformation-panel">
+            <span class="eyebrow">M5.4 / TRANSFORMATION LAB</span>
+
+            <h2>Geometric Transform</h2>
+            <p>
+              Apply continuous transformations to the current surface.
+            </p>
+
+            <label class="transform-label" for="transform-operation">
+              OPERATION
+            </label>
+
+            <select id="transform-operation" class="control-button">
+              <option value="translation">Translation</option>
+              <option value="rotation">Rotation</option>
+              <option value="scaling">Scaling</option>
+            </select>
+
+            <div id="transform-parameters" class="transform-parameters"></div>
+
+            <button id="add-transform" class="control-button active">
+              + Add Operation
+            </button>
+
+            <div class="transform-stack">
+              <span class="eyebrow">OPERATION STACK</span>
+              <div id="transform-operation-list">
+                <p class="transform-empty">No operations applied.</p>
+              </div>
+            </div>
+
+            <div id="transform-status" class="transform-status">
+              Transformation engine ready.
+            </div>
+
+            <button id="reset-transform" class="control-button">
+              Reset Transform
+            </button>
+          </div>
+
           <div class="inspector-section">
             <span class="eyebrow">TOPOLOGICAL SPACE</span>
 
