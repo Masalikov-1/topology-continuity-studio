@@ -479,6 +479,42 @@ h1 { font-size: 25px; }
   opacity: 0.45;
 }
 
+.transform-matrix-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #292943;
+}
+
+.transform-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.transform-matrix-cell {
+  min-width: 0;
+  padding: 9px 2px;
+  border: 1px solid #30304c;
+  border-radius: 6px;
+  background: #17172e;
+  color: #e6e4ff;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.transform-matrix-metadata {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #9292b1;
+  font-size: 0.7rem;
+}
+
 .transform-status {
   padding: 9px 10px;
   border-left: 2px solid #7770dc;

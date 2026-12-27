@@ -64,6 +64,10 @@ export class TransformationEngine {
     return this.state.isModified;
   }
 
+  get matrix(): THREE.Matrix4 {
+    return this.state.matrix.clone();
+  }
+
   addOperation(step: TransformStep): TransformResult {
     if (!step.id.trim()) {
       return this.failure('Operation ID cannot be empty.');

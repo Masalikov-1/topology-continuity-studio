@@ -12,6 +12,7 @@ import {
 
 import { inspectGeometry } from './geometry/GeometryInspector';
 import { TransformationEngine } from './geometry/transform/TransformationEngine';
+import { visualizeTransformMatrix } from './geometry/transform/TransformVisualization';
 
 import type {
   TransformOperation,
@@ -231,6 +232,9 @@ const addTransformButton =
 
 const transformList =
   document.querySelector<HTMLDivElement>('#transform-operation-list');
+
+const transformMatrixPanel =
+  document.querySelector<HTMLDivElement>('#transform-matrix');
 
 const transformStatus =
   document.querySelector<HTMLDivElement>('#transform-status');
@@ -592,7 +596,50 @@ function formatTransformParameters(
 // TRANSFORMATION OPERATION LIST
 // ============================================================
 
+function renderTransformMatrix() {
+  if (!transformMatrixPanel) return;
+
+  const display = visualizeTransformMatrix(
+    transformationEngine.matrix
+  );
+
+  transformMatrixPanel.replaceChildren();
+
+  const grid = document.createElement('div');
+  grid.className = 'transform-matrix-grid';
+
+  for (const row of display.rows) {
+    for (const value of row) {
+      const cell = document.createElement('div');
+      cell.className = 'transform-matrix-cell';
+      cell.textContent = value.toFixed(3);
+      grid.appendChild(cell);
+    }
+  }
+
+  const metadata = document.createElement('div');
+  metadata.className = 'transform-matrix-metadata';
+
+  const determinant = document.createElement('span');
+  determinant.textContent =
+    `Determinant: ${display.determinant.toFixed(3)}`;
+
+  const identity = document.createElement('span');
+  identity.textContent = display.isIdentity
+    ? 'Identity Matrix'
+    : 'Modified Matrix';
+
+  metadata.append(determinant, identity);
+  transformMatrixPanel.append(grid, metadata);
+}
+
+// ============================================================
+// TRANSFORMATION OPERATION LIST
+// ============================================================
+
 function renderOperationList() {
+  renderTransformMatrix();
+
   if (!transformList) return;
 
   transformList.replaceChildren();
