@@ -7,6 +7,15 @@ import {
   applyMatrixToPositions
 } from '../TransformMath';
 
+function expectMatrixCloseTo(
+  actual: THREE.Matrix4,
+  expected: THREE.Matrix4
+): void {
+  actual.elements.forEach((value, index) => {
+    expect(value).toBeCloseTo(expected.elements[index], 5);
+  });
+}
+
 describe('TransformMath', () => {
   it('creates a translation matrix', () => {
     const matrix = createTransformMatrix('translation', {
@@ -75,7 +84,7 @@ describe('TransformMath', () => {
     expect(point.toArray()).toEqual([3, 1, 1]);
   });
 
-  it('composes matrices in multiplication order', () => {
+  it('composes stored [T, R] as T * R and applies R first', () => {
     const translation = createTransformMatrix('translation', {
       translation: { x: 2, y: 0, z: 0 }
     });
@@ -89,11 +98,174 @@ describe('TransformMath', () => {
       rotation
     ]);
 
+    const expected = new THREE.Matrix4().set(
+      0, -1, 0, 2,
+      1, 0, 0, 0,
+      0, 0, 1, 0,
+      0, 0, 0, 1
+    );
+
+    expectMatrixCloseTo(composed, expected);
+
     const point = new THREE.Vector3(1, 0, 0).applyMatrix4(composed);
 
     // T * R means rotation is applied first, then translation.
     expect(point.x).toBeCloseTo(2, 5);
     expect(point.y).toBeCloseTo(1, 5);
+    expect(point.z).toBeCloseTo(0, 5);
+  });
+
+  it('composes stored [R, T] as R * T and applies T first', () => {
+    const rotation = createTransformMatrix('rotation', {
+      rotation: { x: 0, y: 0, z: 90 }
+    });
+
+    const translation = createTransformMatrix('translation', {
+      translation: { x: 2, y: 0, z: 0 }
+    });
+
+    const composed = composeTransformMatrices([
+      rotation,
+      translation
+    ]);
+
+    const expected = new THREE.Matrix4().set(
+      0, -1, 0, 0,
+      1, 0, 0, 2,
+      0, 0, 1, 0,
+      0, 0, 0, 1
+    );
+
+    expectMatrixCloseTo(composed, expected);
+
+    const point = new THREE.Vector3(1, 0, 0).applyMatrix4(composed);
+
+    expect(point.x).toBeCloseTo(0, 5);
+    expect(point.y).toBeCloseTo(3, 5);
+    expect(point.z).toBeCloseTo(0, 5);
+  });
+
+  it('produces different results for T * R and R * T', () => {
+    const translation = createTransformMatrix('translation', {
+      translation: { x: 2, y: 0, z: 0 }
+    });
+
+    const rotation = createTransformMatrix('rotation', {
+      rotation: { x: 0, y: 0, z: 90 }
+    });
+
+    const translationThenRotation = composeTransformMatrices([
+      translation,
+      rotation
+    ]);
+
+    const rotationThenTranslation = composeTransformMatrices([
+      rotation,
+      translation
+    ]);
+
+    expect(translationThenRotation.equals(rotationThenTranslation)).toBe(false);
+  });
+
+  it('composes scaling and translation in either factor order', () => {
+    const translation = createTransformMatrix('translation', {
+      translation: { x: 2, y: 0, z: 0 }
+    });
+
+    const scaling = createTransformMatrix('scaling', {
+      scaling: { x: 2, y: 2, z: 2 }
+    });
+
+    const translationTimesScaling = composeTransformMatrices([
+      translation,
+      scaling
+    ]);
+
+    const scalingTimesTranslation = composeTransformMatrices([
+      scaling,
+      translation
+    ]);
+
+    expectMatrixCloseTo(
+      translationTimesScaling,
+      new THREE.Matrix4().set(
+        2, 0, 0, 2,
+        0, 2, 0, 0,
+        0, 0, 2, 0,
+        0, 0, 0, 1
+      )
+    );
+
+    expectMatrixCloseTo(
+      scalingTimesTranslation,
+      new THREE.Matrix4().set(
+        2, 0, 0, 4,
+        0, 2, 0, 0,
+        0, 0, 2, 0,
+        0, 0, 0, 1
+      )
+    );
+
+    expect(translationTimesScaling.elements[12]).toBeCloseTo(2);
+    expect(scalingTimesTranslation.elements[12]).toBeCloseTo(4);
+  });
+
+  it('preserves the composite when an identity factor is included', () => {
+    const translation = createTransformMatrix('translation', {
+      translation: { x: 2, y: 3, z: 4 }
+    });
+
+    const rotation = createTransformMatrix('rotation', {
+      rotation: { x: 0, y: 0, z: 90 }
+    });
+
+    const expected = composeTransformMatrices([
+      translation,
+      rotation
+    ]);
+
+    const withIdentity = composeTransformMatrices([
+      translation,
+      new THREE.Matrix4(),
+      rotation
+    ]);
+
+    expectMatrixCloseTo(withIdentity, expected);
+  });
+
+  it('composes translation, rotation, and scaling in stored factor order', () => {
+    const translation = createTransformMatrix('translation', {
+      translation: { x: 2, y: 0, z: 0 }
+    });
+
+    const rotation = createTransformMatrix('rotation', {
+      rotation: { x: 0, y: 0, z: 90 }
+    });
+
+    const scaling = createTransformMatrix('scaling', {
+      scaling: { x: 2, y: 2, z: 2 }
+    });
+
+    const composed = composeTransformMatrices([
+      translation,
+      rotation,
+      scaling
+    ]);
+
+    expectMatrixCloseTo(
+      composed,
+      new THREE.Matrix4().set(
+        0, -2, 0, 2,
+        2, 0, 0, 0,
+        0, 0, 2, 0,
+        0, 0, 0, 1
+      )
+    );
+
+    const point = new THREE.Vector3(1, 0, 0).applyMatrix4(composed);
+
+    expect(point.x).toBeCloseTo(2, 5);
+    expect(point.y).toBeCloseTo(2, 5);
     expect(point.z).toBeCloseTo(0, 5);
   });
 
