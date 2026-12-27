@@ -230,6 +230,61 @@ describe('TransformationEngine', () => {
     expect(positions[2]).toBeCloseTo(4);
   });
 
+  it('keeps geometry positions consistent with the composite matrix', () => {
+    const baseline = Array.from(
+      geometry.getAttribute('position').array
+    );
+
+    const steps: TransformStep[] = [
+      {
+        id: 'translate-1',
+        operation: 'translation',
+        parameters: {
+          translation: { x: 2, y: 0, z: 0 }
+        },
+        topologyEffect: 'preserving',
+        enabled: true
+      },
+      {
+        id: 'rotate-1',
+        operation: 'rotation',
+        parameters: {
+          rotation: { x: 0, y: 0, z: 90 }
+        },
+        topologyEffect: 'preserving',
+        enabled: true
+      },
+      {
+        id: 'scale-1',
+        operation: 'scaling',
+        parameters: {
+          scaling: { x: 2, y: 2, z: 2 }
+        },
+        topologyEffect: 'preserving',
+        enabled: true
+      }
+    ];
+
+    for (const step of steps) {
+      expect(engine.addOperation(step).success).toBe(true);
+    }
+
+    const matrix = engine.matrix;
+    const positions = geometry.getAttribute('position').array;
+
+    for (let i = 0; i < baseline.length; i += 3) {
+      const expected = new THREE.Vector3(
+        baseline[i],
+        baseline[i + 1],
+        baseline[i + 2]
+      ).applyMatrix4(matrix);
+
+      expect(positions[i]).toBeCloseTo(expected.x, 5);
+      expect(positions[i + 1]).toBeCloseTo(expected.y, 5);
+      expect(positions[i + 2]).toBeCloseTo(expected.z, 5);
+    }
+  });
+
   it('combines topology effects by severity', () => {
     engine.addOperation(translationStep());
 
