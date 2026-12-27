@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 
 import type {
+  TransformCompositionTrace,
   TransformOperation,
-  TransformParameters
+  TransformParameters,
+  TransformStep
 } from './TransformTypes';
 
 const identityVector = { x: 0, y: 0, z: 0 };
@@ -134,6 +136,42 @@ export function composeTransformMatrices(
   }
 
   return result;
+}
+
+export function createTransformCompositionTrace(
+  operations: readonly TransformStep[]
+): TransformCompositionTrace {
+  const activeOperations = operations.filter(operation => operation.enabled);
+  const operationMatrices = activeOperations.map(operation =>
+    createTransformMatrix(operation.operation, operation.parameters)
+  );
+  const finalMatrix = composeTransformMatrices(operationMatrices);
+  const accumulatedMatrix = new THREE.Matrix4();
+  const steps = activeOperations.map((operation, index) => {
+    const operationMatrix = operationMatrices[index];
+    accumulatedMatrix.multiply(operationMatrix);
+    assertFinite(accumulatedMatrix.elements, 'Composed matrix');
+
+    const factors = Array.from(
+      { length: index + 1 },
+      (_, factorIndex) => `M${factorIndex + 1}`
+    );
+
+    return {
+      index: index + 1,
+      operationId: operation.id,
+      operation: operation.operation,
+      operationMatrix: operationMatrix.clone(),
+      accumulatedMatrix: accumulatedMatrix.clone(),
+      compositionOrder:
+        `${factors.join(' * ')} (rightmost factor acts first)`
+    };
+  });
+
+  return {
+    steps,
+    finalMatrix: finalMatrix.clone()
+  };
 }
 
 export function applyMatrixToPositions(

@@ -44,6 +44,20 @@ export interface TransformStep {
   enabled: boolean;
 }
 
+export interface TransformCompositionTraceStep {
+  index: number;
+  operationId: string;
+  operation: TransformOperation;
+  operationMatrix: THREE.Matrix4;
+  accumulatedMatrix: THREE.Matrix4;
+  compositionOrder: string;
+}
+
+export interface TransformCompositionTrace {
+  steps: TransformCompositionTraceStep[];
+  finalMatrix: THREE.Matrix4;
+}
+
 export interface TransformState {
   baseline: Float32Array;
   positionAttribute: THREE.BufferAttribute;
