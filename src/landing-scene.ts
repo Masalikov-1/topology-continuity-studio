@@ -16,7 +16,7 @@ if (!width || !height) {
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-camera.position.set(0, 0, 4.7);
+camera.position.set(0, 0, 5.25);
 camera.lookAt(0, 0, 0);
 
 let renderer: THREE.WebGLRenderer | null = null;
@@ -37,7 +37,7 @@ function initializeScene(activeRenderer: THREE.WebGLRenderer): void {
   activeRenderer.setSize(width, height);
   activeRenderer.outputColorSpace = THREE.SRGBColorSpace;
   activeRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-  activeRenderer.toneMappingExposure = 1.15;
+  activeRenderer.toneMappingExposure = 1.05;
   activeRenderer.domElement.setAttribute('aria-label', 'Interactive 3D living matter study');
   heroContainer.appendChild(activeRenderer.domElement);
 
@@ -45,7 +45,7 @@ function initializeScene(activeRenderer: THREE.WebGLRenderer): void {
   form.position.x = 0.42;
   scene.add(form);
 
-  const coreGeometry = new THREE.IcosahedronGeometry(0.82, 1);
+  const coreGeometry = new THREE.IcosahedronGeometry(0.76, 0);
   const coreMaterial = new THREE.MeshPhysicalMaterial({
     color: '#9484df',
     metalness: 0.22,
@@ -57,18 +57,6 @@ function initializeScene(activeRenderer: THREE.WebGLRenderer): void {
   });
   const core = new THREE.Mesh(coreGeometry, coreMaterial);
   form.add(core);
-
-  const coreEdges = new THREE.LineSegments(
-    new THREE.EdgesGeometry(coreGeometry),
-    new THREE.LineBasicMaterial({
-      color: '#e6f4ff',
-      transparent: true,
-      opacity: 0.92,
-      depthTest: false
-    })
-  );
-  coreEdges.renderOrder = 2;
-  form.add(coreEdges);
 
   const membraneUniforms = {
     uTime: { value: 0 },
@@ -90,9 +78,8 @@ function initializeScene(activeRenderer: THREE.WebGLRenderer): void {
     iridescence: 0.82,
     iridescenceIOR: 1.38,
     iridescenceThicknessRange: [180, 520],
-    side: THREE.DoubleSide,
     transparent: true,
-    opacity: 0.64,
+    opacity: 0.48,
     depthWrite: false
   });
 
@@ -114,10 +101,22 @@ function initializeScene(activeRenderer: THREE.WebGLRenderer): void {
         float slowWave = sin(dot(livingDirection, vec3(3.1, 2.4, 3.6)) + uTime * 0.62);
         float crossWave = sin(dot(livingDirection, vec3(-2.2, 4.1, 1.7)) - uTime * 0.43);
         float fineWave = sin(dot(livingDirection, vec3(5.3, -3.2, 2.8)) + uTime * 0.31);
-        float pointerFocus = exp(-5.0 * distance(livingDirection.xy, uPointer));
-        float displacement = slowWave * 0.085 + crossWave * 0.045 + fineWave * 0.018;
-        displacement += pointerFocus * uInteraction * 0.14;
+        float lobeA = pow(max(dot(livingDirection, normalize(vec3(0.78, 0.24, 0.56))), 0.0), 4.0);
+        float lobeB = pow(max(dot(livingDirection, normalize(vec3(-0.62, 0.67, 0.38))), 0.0), 5.0);
+        float lobeC = pow(max(dot(livingDirection, normalize(vec3(-0.38, -0.46, 0.8))), 0.0), 4.0);
+        float flowingFold = sin(atan(livingDirection.y, livingDirection.x) * 3.0 + livingDirection.z * 4.0 + uTime * 0.24);
+        vec2 pointerPosition = uPointer * 0.62;
+        float pointerFocus = exp(-8.0 * distance(livingDirection.xy, pointerPosition));
+        float displacement =
+          slowWave * 0.13 + crossWave * 0.085 + fineWave * 0.028 +
+          lobeA * 0.26 + lobeB * 0.2 + lobeC * 0.16 + flowingFold * 0.045;
+        displacement += sin(uTime * 0.38) * 0.035;
+        displacement += pointerFocus * uInteraction * 0.2;
         transformed += livingDirection * displacement;
+        float twistAngle = livingDirection.y * 0.42 + slowWave * 0.1 + sin(uTime * 0.2) * 0.06;
+        float twistSine = sin(twistAngle);
+        float twistCosine = cos(twistAngle);
+        transformed.xz = mat2(twistCosine, -twistSine, twistSine, twistCosine) * transformed.xz;
         vLivingDirection = livingDirection;`
       )
       .replace(
@@ -125,11 +124,14 @@ function initializeScene(activeRenderer: THREE.WebGLRenderer): void {
         `#include <beginnormal_vertex>
         vec3 livingNormalDirection = normalize(normal);
         vec3 waveGradient =
-          0.085 * cos(dot(livingNormalDirection, vec3(3.1, 2.4, 3.6)) + uTime * 0.62) * vec3(3.1, 2.4, 3.6) +
-          0.045 * cos(dot(livingNormalDirection, vec3(-2.2, 4.1, 1.7)) - uTime * 0.43) * vec3(-2.2, 4.1, 1.7) +
-          0.018 * cos(dot(livingNormalDirection, vec3(5.3, -3.2, 2.8)) + uTime * 0.31) * vec3(5.3, -3.2, 2.8);
+          0.13 * cos(dot(livingNormalDirection, vec3(3.1, 2.4, 3.6)) + uTime * 0.62) * vec3(3.1, 2.4, 3.6) +
+          0.085 * cos(dot(livingNormalDirection, vec3(-2.2, 4.1, 1.7)) - uTime * 0.43) * vec3(-2.2, 4.1, 1.7) +
+          0.028 * cos(dot(livingNormalDirection, vec3(5.3, -3.2, 2.8)) + uTime * 0.31) * vec3(5.3, -3.2, 2.8);
         vec3 tangentGradient = waveGradient - livingNormalDirection * dot(livingNormalDirection, waveGradient);
-        objectNormal = normalize(objectNormal - tangentGradient / 1.48);`
+        objectNormal = normalize(objectNormal - tangentGradient / 1.48);
+        float normalSlowWave = sin(dot(livingNormalDirection, vec3(3.1, 2.4, 3.6)) + uTime * 0.62);
+        float normalTwist = livingNormalDirection.y * 0.42 + normalSlowWave * 0.1 + sin(uTime * 0.2) * 0.06;
+        objectNormal.xz = mat2(cos(normalTwist), -sin(normalTwist), sin(normalTwist), cos(normalTwist)) * objectNormal.xz;`
       );
     shader.fragmentShader = shader.fragmentShader
       .replace(
@@ -145,7 +147,8 @@ function initializeScene(activeRenderer: THREE.WebGLRenderer): void {
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-        float paletteAngle = (vLivingDirection.y * 0.5 + 0.5 + uTime * 0.12) * 6.2831853;
+        float paletteAxis = dot(vLivingDirection, normalize(vec3(0.22, 0.88, 0.42)));
+        float paletteAngle = (paletteAxis * 0.5 + 0.5 + uTime * 0.1) * 6.2831853;
         float phaseStep = 1.5707963;
         float crimsonWeight = pow(max(cos(paletteAngle), 0.0), 2.0);
         float magentaWeight = pow(max(cos(paletteAngle - phaseStep), 0.0), 2.0);
@@ -252,8 +255,6 @@ function initializeScene(activeRenderer: THREE.WebGLRenderer): void {
     heroContainer.removeEventListener('pointercancel', releasePointer);
     coreGeometry.dispose();
     coreMaterial.dispose();
-    coreEdges.geometry.dispose();
-    coreEdges.material.dispose();
     membraneGeometry.dispose();
     membraneMaterial.dispose();
     activeRenderer.dispose();
